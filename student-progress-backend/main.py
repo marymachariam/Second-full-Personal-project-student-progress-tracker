@@ -6,6 +6,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
+from database import Base, engine  
 from app.core.logging_config import setup_logging
 from app.core.limiter import limiter
 from app.core.scheduler import start_scheduler, stop_scheduler
@@ -22,12 +23,14 @@ from app.routers import (
     recommendation,
     admin,
 )
-import app.models  
+import app.models
 
 settings = get_settings()
 
 setup_logging(debug=settings.DEBUG)
 logger = logging.getLogger(__name__)
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -37,20 +40,13 @@ app = FastAPI(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "https://student-progress-tracker-umber.vercel.app",
-        "https://student-progress-tracker-git-main-marymacharia.vercel.app",
-        "https://student-progress-tracker-46fjr6w7p-marymacharia.vercel.app",
-    ],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 # Routers
 app.include_router(auth.router)
 app.include_router(student.router)
@@ -63,8 +59,6 @@ app.include_router(analytics.router)
 app.include_router(health.router)
 app.include_router(recommendation.router)
 app.include_router(admin.router)
-
-
 
 
 @app.get("/")

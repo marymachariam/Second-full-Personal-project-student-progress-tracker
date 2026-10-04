@@ -21,8 +21,6 @@ from app.schemas.auth import (
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 settings = get_settings()
-
-
 def _otp_key(purpose: str, email: str) -> str:
     return f"otp:{purpose}:{email.lower()}"
 
